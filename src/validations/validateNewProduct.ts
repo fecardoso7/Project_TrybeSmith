@@ -1,20 +1,22 @@
 import { ProductInputtableTypes } from '../database/models/product.model';
 import { ServiceResponseError } from '../types/ServiceResponse';
+import addProductSchema from './schemas';
 
-function validateNewProduct(product: ProductInputtableTypes): ServiceResponseError | undefined {
-  const { name, price, orderId } = product;
+const validateNewProduct = (product: ProductInputtableTypes): ServiceResponseError | undefined => {
+  // Use a schema to validate the product data.
+  const { error } = addProductSchema.validate(product);
 
-  // Check if any of the required fields (name, price, orderId) are missing or empty.
-  if (!name || !price || !orderId) {
-    // If any of the fields are missing or empty, return an error response.
-    return {
-      status: 'INVALID_DATA',
-      data: { message: 'Product data is invalid' },
-    };
+  // If there is an error, handle it accordingly and return an error response.
+  if (error) {
+    if (error.message.includes('is required')) {
+      // If the error message includes 'is required', it indicates a missing field.
+      return { status: 'BAD_REQUEST', data: { message: error.message } };
+    }
+    // For other validation errors, return a 'UNPROCESSABLE' status.
+    return { status: 'UNPROCESSABLE', data: { message: error.message } };
   }
 
-  // If all required fields are present and non-empty, return undefined to indicate valid data.
-  return undefined;
-}
+  // If no errors were found, return undefined to indicate valid data.
+};
 
 export default validateNewProduct;

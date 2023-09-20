@@ -1,9 +1,14 @@
-export type ServiceResponseError =
-  | { status: 'INVALID_DATA'; data: { message: string } }
-  | { status: 'UNAUTHORIZED'; data: { message: string } }
-  | { status: 'NOT_FOUND'; data: { message: string } };
+// Represents an error service response with a specific status and error message.
+export type ServiceResponseError = {
+  status: 'BAD_REQUEST' | 'UNAUTHORIZED' | 'NOT_FOUND' | 'UNPROCESSABLE'; 
+  data: { message: string };
+};
 
-export type ServiceResponseSuccess<T> =
-  | { status: 'SUCCESSFUL' | 'CREATED'; data: T };
+// Represents a success service response with a specific status and data.
+export type ServiceResponseSuccess<T> = {
+  status: 'SUCCESSFUL' | 'CREATED'; 
+  data: T;
+};
 
+// Represents a generic service response that can be either an error or success response.
 export type ServiceResponse<T> = ServiceResponseError | ServiceResponseSuccess<T>;
